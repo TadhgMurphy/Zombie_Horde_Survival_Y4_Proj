@@ -13,20 +13,32 @@ void Player::Update(float dt, Rectangle levelBounds, Vector2 mouseWorldPos)
 	//m_invulnTimer = std::max(0.0f, m_invulnTimer - dt);
 	m_invulnTimer -= dt;
 	if (m_invulnTimer < 0.0f)
+	{
 		m_invulnTimer = 0.0f;
+	}
 
 	Vector2 dir{ 0.0f, 0.0f };
 	if (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP))
+	{
 		dir.y -= 1.0f;
+	}
 	if (IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN))
+	{
 		dir.y += 1.0f;
+	}
 	if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT))
+	{
 		dir.x -= 1.0f;
+	}
 	if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT))
+	{
 		dir.x += 1.0f;
+	}
 
 	if (dir.x != 0.0f || dir.y != 0.0f)
+	{
 		dir = Vector2Normalize(dir);
+	}
 
 	m_pos.x += dir.x * m_speed * dt;
 	m_pos.y += dir.y * m_speed * dt;
@@ -40,13 +52,21 @@ void Player::Update(float dt, Rectangle levelBounds, Vector2 mouseWorldPos)
 	float maxY = levelBounds.y + levelBounds.height - m_radius;
 
 	if (m_pos.x < minX)
+	{
 		m_pos.x = minX;
+	}
 	if (m_pos.x > maxX)
+	{
 		m_pos.x = maxX;
+	}
 	if (m_pos.y < minY)
+	{
 		m_pos.y = minY;
+	}
 	if (m_pos.y > maxY)
+	{
 		m_pos.y = maxY;
+	}
 
 	m_aimAngle = std::atan2(mouseWorldPos.y - m_pos.y, mouseWorldPos.x - m_pos.x) * RAD2DEG;
 
@@ -64,7 +84,9 @@ void Player::Draw() const
 	//DrawCircleV(m_pos, m_radius, Color{ 70,130,200,255 });
 	Color body = Color{ 70,130,200,255 };
 	if (m_invulnTimer > 0.0f && ((int)(m_invulnTimer * 20.0f) % 2 == 0))
+	{
 		body = WHITE;
+	}
 	DrawCircleV(m_pos, m_radius, body);
 }
 
@@ -76,6 +98,24 @@ void Player::TakeDamage(float amount)
 	//m_health = std::max(0.0f, m_health - amount);
 	m_health -= amount;
 	if (m_health < 0.0f)
+	{
 		m_health = 0.0f;
+	}
 	m_invulnTimer = invulnDuration;
+}
+
+void Player::AddCurrency(int amount)
+{
+	m_currency += amount;
+}
+
+bool Player::SpendCurrency(int amount)
+{
+	if (m_currency < amount)
+	{
+		return false;
+	}
+
+	m_currency -= amount;
+	return true;
 }

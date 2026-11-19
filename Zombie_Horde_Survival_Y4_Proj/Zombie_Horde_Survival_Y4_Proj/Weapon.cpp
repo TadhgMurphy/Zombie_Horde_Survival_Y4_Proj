@@ -31,8 +31,13 @@ void Weapon::Update(float dt, Vector2 muzzlePos, float aimAngleDeg, bool trigger
 		b.life -= dt;
 	}
 
-	m_bullets.erase(std::remove_if(m_bullets.begin(), m_bullets.end(), [&](const Bullet& b) 
-		{ return b.life <= 0.0f || !CheckCollisionPointRec(b.pos, levelBounds);}), m_bullets.end());
+	/*m_bullets.erase(std::remove_if(m_bullets.begin(), m_bullets.end(), [&](const Bullet& b) 
+		{ return b.life <= 0.0f || !CheckCollisionPointRec(b.pos, levelBounds);}), m_bullets.end());*/
+
+	std::erase_if(m_bullets, [&](const Bullet& b)
+		{
+			return b.life <= 0.0f || !CheckCollisionPointRec(b.pos, levelBounds);
+		});
 }
 
 void Weapon::Draw() const

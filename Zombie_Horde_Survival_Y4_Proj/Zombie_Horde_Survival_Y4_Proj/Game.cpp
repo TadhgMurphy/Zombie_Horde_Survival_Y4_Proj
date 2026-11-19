@@ -57,10 +57,11 @@ void Game::Update(float dt)
 		SeparateZombies();
 		HandleCollisions();
 
-		m_zombies.erase(
-			std::remove_if(m_zombies.begin(), m_zombies.end(), [](const Zombie& z) { return !z.IsAlive(); }),
-			m_zombies.end()
-		);
+		//m_zombies.erase(std::remove_if(m_zombies.begin(), m_zombies.end(), [](const Zombie& z) { return !z.IsAlive(); }), m_zombies.end());
+		std::erase_if(m_zombies, [](const Zombie& z)
+		{
+			return !z.IsAlive();
+		});
 
 		m_spawnTimer -= dt;
 		if (m_spawnTimer <= 0.0f && m_zombies.size() < 10)
@@ -98,7 +99,7 @@ void Game::Render()
 	for (const Zombie& z : m_zombies)
 	{
 		z.Draw();
-		std::cout << "Enemy Spawned\n";
+		//std::cout << "Enemy Spawned\n";
 	}
 
 	m_player.Draw();
@@ -141,10 +142,14 @@ void Game::UpdateCamera()
 	else
 	{
 		if (playerPos.x < minX)
+		{
 			playerPos.x = minX;
+		}
 
 		if (playerPos.x > maxX)
+		{
 			playerPos.x = maxX;
+		}
 	}
 
 	if (minY > maxY)
@@ -154,10 +159,14 @@ void Game::UpdateCamera()
 	else
 	{
 		if (playerPos.y < minY)
+		{
 			playerPos.y = minY;
+		}
 
 		if (playerPos.y > maxY)
+		{
 			playerPos.y = maxY;
+		}
 	}
 
 	m_camera.target = playerPos;
@@ -218,10 +227,20 @@ void Game::HandleCollisions()
 		for (Zombie& z : m_zombies)
 		{
 			if (!z.IsAlive())
+			{
 				continue;
+			}
 			if (CheckCollisionCircles(bullet.pos, bullet.radius, z.GetPosition(), z.GetRadius()))
 			{
+				bool wasAlive = z.IsAlive();
+
 				z.TakeDamage(bullet.damage);
+
+				if (wasAlive && !z.IsAlive())
+				{
+					m_player.AddCurrency(10);
+				}
+
 				bullet.life = 0.0f;
 				break;
 			}
@@ -231,7 +250,9 @@ void Game::HandleCollisions()
 	for (const Zombie& z : m_zombies)
 	{
 		if (CheckCollisionCircles(m_player.GetPosition(), m_player.GetRadius(), z.GetPosition(), z.GetRadius()))
+		{
 			m_player.TakeDamage(z.GetDamage());
+		}
 	}
 }
 
@@ -244,6 +265,7 @@ void Game::DrawHUD() const
 	DrawRectangle(x, y, (int)(w * pct), h, RED);
 	DrawRectangleLines(x, y, w, h, WHITE);
 	DrawText(TextFormat("%d / %d", (int)m_player.GetHealth(), (int)m_player.GetMaxHealth()), x + 8, y + 3, 18, WHITE);
+	DrawText(TextFormat("Coins: %d", m_player.GetCurrency()), 10, 74, 22, GOLD);
 
 	if (m_state == GameState::GameOver)
 	{
@@ -261,6 +283,8 @@ void Game::Restart()
 	m_zombies.clear();
 	m_spawnTimer = 0.0f;
 	for (int i = 0; i < 5; i++)
+	{
 		SpawnZombie();
+	}
 	m_state = GameState::Playing;
 }
