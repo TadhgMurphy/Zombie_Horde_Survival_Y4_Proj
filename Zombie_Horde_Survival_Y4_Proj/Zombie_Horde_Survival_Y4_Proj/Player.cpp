@@ -10,7 +10,10 @@ Player::Player()
 
 void Player::Update(float dt, Rectangle levelBounds, Vector2 mouseWorldPos)
 {
-	m_invulnTimer = std::max(0.0f, m_invulnTimer - dt);
+	//m_invulnTimer = std::max(0.0f, m_invulnTimer - dt);
+	m_invulnTimer -= dt;
+	if (m_invulnTimer < 0.0f)
+		m_invulnTimer = 0.0f;
 
 	Vector2 dir{ 0.0f, 0.0f };
 	if (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP))
@@ -28,8 +31,22 @@ void Player::Update(float dt, Rectangle levelBounds, Vector2 mouseWorldPos)
 	m_pos.x += dir.x * m_speed * dt;
 	m_pos.y += dir.y * m_speed * dt;
 
-	m_pos.x = Clamp(m_pos.x, levelBounds.x + m_radius, levelBounds.x + levelBounds.width - m_radius);
-	m_pos.y = Clamp(m_pos.y, levelBounds.y + m_radius, levelBounds.y + levelBounds.height - m_radius);
+	//m_pos.x = Clamp(m_pos.x, levelBounds.x + m_radius, levelBounds.x + levelBounds.width - m_radius);
+	//m_pos.y = Clamp(m_pos.y, levelBounds.y + m_radius, levelBounds.y + levelBounds.height - m_radius);
+
+	float minX = levelBounds.x + m_radius;
+	float maxX = levelBounds.x + levelBounds.width - m_radius;
+	float minY = levelBounds.y + m_radius;
+	float maxY = levelBounds.y + levelBounds.height - m_radius;
+
+	if (m_pos.x < minX)
+		m_pos.x = minX;
+	if (m_pos.x > maxX)
+		m_pos.x = maxX;
+	if (m_pos.y < minY)
+		m_pos.y = minY;
+	if (m_pos.y > maxY)
+		m_pos.y = maxY;
 
 	m_aimAngle = std::atan2(mouseWorldPos.y - m_pos.y, mouseWorldPos.x - m_pos.x) * RAD2DEG;
 
@@ -56,5 +73,9 @@ void Player::TakeDamage(float amount)
 	if (m_invulnTimer > 0.0f || IsDead())
 		return;
 
-	m_health = std::max(0.0f, m_health - amount);
-	m_invulnTimer = invulnDuration;}
+	//m_health = std::max(0.0f, m_health - amount);
+	m_health -= amount;
+	if (m_health < 0.0f)
+		m_health = 0.0f;
+	m_invulnTimer = invulnDuration;
+}

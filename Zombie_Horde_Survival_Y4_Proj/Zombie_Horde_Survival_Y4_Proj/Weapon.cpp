@@ -5,7 +5,10 @@
 
 void Weapon::Update(float dt, Vector2 muzzlePos, float aimAngleDeg, bool triggerHeld, Rectangle levelBounds)
 {
-	m_cooldown = std::max(0.0f, m_cooldown - dt);
+	//m_cooldown = std::max(0.0f, m_cooldown - dt);
+	m_cooldown -= dt;
+	if (m_cooldown < 0.0f)
+		m_cooldown = 0.0f;
 
 	if (triggerHeld && m_cooldown <= 0.0f)
 	{

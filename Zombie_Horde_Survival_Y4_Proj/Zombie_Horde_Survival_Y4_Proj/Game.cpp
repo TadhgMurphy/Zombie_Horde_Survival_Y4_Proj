@@ -124,7 +124,7 @@ void Game::UpdateCamera()
 	float minY = bounds.y + halfH;
 	float maxY = bounds.y + bounds.height - halfH;
 
-	if (minX > maxX)
+	/*if (minX > maxX)
 		playerPos.x = bounds.x + bounds.width / 2.0f;
 	else
 		playerPos.x = Clamp(playerPos.x, minX, maxX);
@@ -132,7 +132,33 @@ void Game::UpdateCamera()
 	if (minY > maxY)
 		playerPos.y = bounds.y + bounds.height / 2.0f;
 	else
-		playerPos.y = Clamp(playerPos.y, minY, maxY);
+		playerPos.y = Clamp(playerPos.y, minY, maxY);*/
+
+	if (minX > maxX)
+	{
+		playerPos.x = bounds.x + bounds.width / 2.0f;
+	}
+	else
+	{
+		if (playerPos.x < minX)
+			playerPos.x = minX;
+
+		if (playerPos.x > maxX)
+			playerPos.x = maxX;
+	}
+
+	if (minY > maxY)
+	{
+		playerPos.y = bounds.y + bounds.height / 2.0f;
+	}
+	else
+	{
+		if (playerPos.y < minY)
+			playerPos.y = minY;
+
+		if (playerPos.y > maxY)
+			playerPos.y = maxY;
+	}
 
 	m_camera.target = playerPos;
 }
@@ -145,10 +171,18 @@ void Game::SpawnZombie()
 
 	switch (GetRandomValue(0, 3))
 	{
-	case 0: pos = { (float)GetRandomValue((int)b.x, (int)(b.x + b.width)), b.y + margin }; break;
-	case 1: pos = { (float)GetRandomValue((int)b.x, (int)(b.x + b.width)), b.y + b.height - margin }; break;
-	case 2: pos = { b.x + margin, (float)GetRandomValue((int)b.y, (int)(b.y + b.height)) }; break;
-	default: pos = { b.x + b.width - margin, (float)GetRandomValue((int)b.y, (int)(b.y + b.height)) }; break;
+	case 0: 
+		pos = { (float)GetRandomValue((int)b.x, (int)(b.x + b.width)), b.y + margin }; 
+		break;
+	case 1: 
+		pos = { (float)GetRandomValue((int)b.x, (int)(b.x + b.width)), b.y + b.height - margin }; 
+		break;
+	case 2: 
+		pos = { b.x + margin, (float)GetRandomValue((int)b.y, (int)(b.y + b.height)) }; 
+		break;
+	default: 
+		pos = { b.x + b.width - margin, (float)GetRandomValue((int)b.y, (int)(b.y + b.height)) }; 
+		break;
 	}
 
 	m_zombies.emplace_back(pos);
