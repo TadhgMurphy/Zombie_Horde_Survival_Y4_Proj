@@ -3,6 +3,7 @@
 #include <cmath>
 #include <algorithm>
 
+// Fires new bullets, moves existing ones and removes any that are finished.
 void Weapon::Update(float dt, Vector2 muzzlePos, float aimAngleDeg, bool triggerHeld, Rectangle levelBounds)
 {
 	//m_cooldown = std::max(0.0f, m_cooldown - dt);
@@ -15,6 +16,8 @@ void Weapon::Update(float dt, Vector2 muzzlePos, float aimAngleDeg, bool trigger
 		float rad = aimAngleDeg * DEG2RAD;
 		Vector2 dir{ std::cos(rad), std::sin(rad) };
 
+
+		// Creates the bullets position, velocity, radius, damage, lifetime. Lifetime = range / speed, so the bullet disappears once it has travelled far enough
 		m_bullets.push_back({
 			muzzlePos,
 			Vector2Scale(dir, m_stats.bulletSpeed),
@@ -34,6 +37,7 @@ void Weapon::Update(float dt, Vector2 muzzlePos, float aimAngleDeg, bool trigger
 	/*m_bullets.erase(std::remove_if(m_bullets.begin(), m_bullets.end(), [&](const Bullet& b) 
 		{ return b.life <= 0.0f || !CheckCollisionPointRec(b.pos, levelBounds);}), m_bullets.end());*/
 
+	// Delete bullets that ran out of life this includes bullets that hit a zombie where the Game sets their life to 0 or that left the level
 	std::erase_if(m_bullets, [&](const Bullet& b)
 		{
 			return b.life <= 0.0f || !CheckCollisionPointRec(b.pos, levelBounds);

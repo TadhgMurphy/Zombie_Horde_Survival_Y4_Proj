@@ -8,6 +8,7 @@ Player::Player()
 {
 }
 
+// Handles movement, keeping the player in the level, aiming and shooting.
 void Player::Update(float dt, Rectangle levelBounds, Vector2 mouseWorldPos)
 {
 	//m_invulnTimer = std::max(0.0f, m_invulnTimer - dt);
@@ -35,6 +36,7 @@ void Player::Update(float dt, Rectangle levelBounds, Vector2 mouseWorldPos)
 		dir.x += 1.0f;
 	}
 
+	// Normalise so moving diagonally isn't faster than moving in a straight line
 	if (dir.x != 0.0f || dir.y != 0.0f)
 	{
 		dir = Vector2Normalize(dir);
@@ -68,8 +70,10 @@ void Player::Update(float dt, Rectangle levelBounds, Vector2 mouseWorldPos)
 		m_pos.y = maxY;
 	}
 
+	// Angle from the player to the mouse converted from radians to degrees
 	m_aimAngle = std::atan2(mouseWorldPos.y - m_pos.y, mouseWorldPos.x - m_pos.x) * RAD2DEG;
 
+	// The muzzle where bullets spawn
 	const float barrelLength = 30.0f;
 	float rad = m_aimAngle * DEG2RAD;
 	Vector2 muzzle{ m_pos.x + std::cos(rad) * barrelLength, m_pos.y + std::sin(rad) * barrelLength };
@@ -77,10 +81,14 @@ void Player::Update(float dt, Rectangle levelBounds, Vector2 mouseWorldPos)
 	m_weapon.Update(dt, muzzle, m_aimAngle, IsMouseButtonDown(MOUSE_LEFT_BUTTON), levelBounds);
 }
 
+// Draws the bullets, the gun barrel and the player body.
 void Player::Draw() const
 {
 	m_weapon.Draw();
+	
+	// Gun barrel: a rectangle rotated to face the aim direction
 	DrawRectanglePro({ m_pos.x, m_pos.y, 30.0f, 8.0f }, { 0.0f, 4.0f }, m_aimAngle, LIGHTGRAY);
+
 	//DrawCircleV(m_pos, m_radius, Color{ 70,130,200,255 });
 	Color body = Color{ 70,130,200,255 };
 	if (m_invulnTimer > 0.0f && ((int)(m_invulnTimer * 20.0f) % 2 == 0))
@@ -90,6 +98,7 @@ void Player::Draw() const
 	DrawCircleV(m_pos, m_radius, body);
 }
 
+// Reduces health, then gives a short period of invulnerability so touching a zombie doesn't drain health every single frame.
 void Player::TakeDamage(float amount)
 {
 	if (m_invulnTimer > 0.0f || IsDead())
@@ -118,4 +127,15 @@ bool Player::SpendCurrency(int amount)
 
 	m_currency -= amount;
 	return true;
+}
+
+void Player::UpgradeMaxHealth(float amount)
+{
+	m_maxHealth += amount;
+	m_health += amount;
+}
+
+void Player::UpgradeSpeed(float amount)
+{
+	m_speed += amount;
 }

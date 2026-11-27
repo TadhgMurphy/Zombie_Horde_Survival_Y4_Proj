@@ -9,6 +9,7 @@
 enum class GameState
 {
 	Playing,
+	Upgrading,
 	GameOver
 };
 
@@ -28,6 +29,8 @@ private:
 	void HandleCollisions();
 	void DrawHUD() const;
 	void Restart();
+	void UpdateUpgradeMenu();
+	void DrawUpgradeMenu() const;
 
 	static constexpr int window_w = 1280;
 	static constexpr int window_h = 720;

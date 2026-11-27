@@ -5,9 +5,12 @@ Zombie::Zombie(Vector2 pos, const ZombieStats& stats) : m_pos(pos), m_stats(stat
 {
 }
 
+// Moves the zombie in a straight line towards the player.
 void Zombie::Update(float dt, Vector2 playerPos)
 {
 	Vector2 toPlayer = Vector2Subtract(playerPos, m_pos);
+
+	// Enemies only move if they're not already on top of the player
 	if (Vector2LengthSqr(toPlayer) > 1.0f)
 	{
 		Vector2 dir = Vector2Normalize(toPlayer);
@@ -19,6 +22,7 @@ void Zombie::Draw() const
 {
 	DrawCircleV(m_pos, m_stats.radius, m_stats.colour);
 
+	// Only show the health bar if the zombie is hurt
 	if (m_health < m_stats.maxHealth)
 	{
 		const float barW = m_stats.radius * 2.0f;

@@ -11,6 +11,8 @@ public:
 	void TakeDamage(float amount);
 	void AddCurrency(int amount);
 	bool SpendCurrency(int amount);
+	void UpgradeMaxHealth(float amount);
+	void UpgradeSpeed(float amount);
 
 	Vector2 GetPosition() const { return m_pos; }
 	float GetRadius() const { return m_radius; }

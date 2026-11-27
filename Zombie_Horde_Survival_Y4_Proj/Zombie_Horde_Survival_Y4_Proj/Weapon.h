@@ -31,5 +31,5 @@ public:
 private:
 	WeaponStats m_stats;
 	std::vector<Bullet> m_bullets;
-	float m_cooldown;
+	float m_cooldown = 0.0f;
 };
